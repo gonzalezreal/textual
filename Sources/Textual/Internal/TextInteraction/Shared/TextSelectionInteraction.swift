@@ -24,11 +24,12 @@ struct TextSelectionInteraction: ViewModifier {
       if textSelection.allowsSelection {
         content
           .overlayTextLayoutCollection { layoutCollection in
-            Color.clear
-              .onChange(of: AnyTextLayoutCollection(layoutCollection), initial: true) {
-                model.setCoordinator(coordinator)
-                model.setLayoutCollection(layoutCollection)
-              }
+            TextLayoutCollectionUpdater(
+              model: model,
+              coordinator: coordinator,
+              layoutCollection: layoutCollection
+            )
+            .allowsHitTesting(false)
           }
           .modifier(PlatformTextSelectionInteraction(model: model))
       } else {

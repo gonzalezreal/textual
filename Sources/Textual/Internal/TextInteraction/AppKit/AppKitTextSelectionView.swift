@@ -11,7 +11,6 @@
 
   struct AppKitTextSelectionView: View {
     @Environment(TextSelectionModel.self) private var textSelectionModel: TextSelectionModel?
-    @State private var selectionRects: [TextSelectionRect] = []
 
     private let layout: Text.Layout
     private let origin: CGPoint
@@ -22,6 +21,8 @@
     }
 
     var body: some View {
+      let selectionRects = self.selectionRects
+
       Group {
         if selectionRects.isEmpty {
           Color.clear
@@ -37,18 +38,14 @@
           }
         }
       }
-      .onChange(of: textSelectionModel?.selectedRange, initial: true, updateSelectionRects)
-      .onChange(of: layout, initial: true, updateSelectionRects)
     }
 
-    private func updateSelectionRects() {
-      if let textSelectionModel,
-        let selectedRange = textSelectionModel.selectedRange
-      {
-        selectionRects = textSelectionModel.selectionRects(for: selectedRange, layout: layout)
-      } else {
-        selectionRects = []
+    private var selectionRects: [TextSelectionRect] {
+      guard let textSelectionModel, let selectedRange = textSelectionModel.selectedRange else {
+        return []
       }
+
+      return textSelectionModel.selectionRects(for: selectedRange, layout: layout)
     }
   }
 #endif
