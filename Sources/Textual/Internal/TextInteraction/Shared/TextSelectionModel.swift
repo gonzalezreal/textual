@@ -31,7 +31,8 @@
     @ObservationIgnored
     var selectionDidChange: (() -> Void)?
 
-    @ObservationIgnored
+    // Observed so that selection highlights are recomputed when a new layout arrives, even if the
+    // selected range stays the same
     private var layoutCollection: any TextLayoutCollection
 
     @ObservationIgnored
@@ -61,10 +62,14 @@
       }
 
       // Try to reconcile the selected text range
-      self.selectedRange = layoutCollection.reconcileRange(
+      let reconciledRange = layoutCollection.reconcileRange(
         selectedRange,
         from: oldLayoutCollection
       )
+
+      if reconciledRange != selectedRange {
+        self.selectedRange = reconciledRange
+      }
     }
 
     func setCoordinator(_ coordinator: TextSelectionCoordinator?) {
