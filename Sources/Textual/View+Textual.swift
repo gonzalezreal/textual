@@ -164,10 +164,7 @@ extension TextualNamespace where Base: View {
     horizontal: CGFloat? = nil,
     vertical: CGFloat? = nil
   ) -> some View {
-    base.preference(
-      key: StructuredText.TableCell.SpacingKey.self,
-      value: .init(horizontal: horizontal, vertical: vertical)
-    )
+    base.environment(\.tableCellSpacing, .init(horizontal: horizontal, vertical: vertical))
   }
 
   /// Controls how content that overflows horizontally behaves in ``Overflow``.

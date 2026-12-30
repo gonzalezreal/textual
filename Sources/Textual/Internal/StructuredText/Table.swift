@@ -11,8 +11,6 @@ extension StructuredText {
   struct Table: View {
     @Environment(\.tableStyle) private var tableStyle
 
-    @State private var spacing = TableCell.Spacing()
-
     private let intent: PresentationIntent.IntentType?
     private let content: AttributedSubstring
     private let columns: [PresentationIntent.TableColumn]
@@ -33,9 +31,6 @@ extension StructuredText {
         indentationLevel: indentationLevel
       )
       let resolvedStyle = tableStyle.resolve(configuration: configuration)
-        .onPreferenceChange(TableCell.SpacingKey.self) { @MainActor in
-          spacing = $0
-        }
 
       AnyView(resolvedStyle)
     }
@@ -44,7 +39,7 @@ extension StructuredText {
     private var label: some View {
       let rowRuns = content.blockRuns(parent: intent)
 
-      Grid(horizontalSpacing: spacing.horizontal, verticalSpacing: spacing.vertical) {
+      SpacedGrid {
         ForEach(rowRuns.indices, id: \.self) { rowIndex in
           let rowRun = rowRuns[rowIndex]
           let rowContent = content[rowRun.range]
@@ -81,6 +76,22 @@ extension StructuredText {
         return .trailing
       @unknown default:
         return .leading
+      }
+    }
+  }
+
+  /// A grid spaced as the style sets with `textual.tableCellSpacing(horizontal:vertical:)`.
+  ///
+  /// The style sets the spacing around its label, which is this grid, so the grid reads it from
+  /// the environment in its first layout pass and the table has its final height from the start.
+  private struct SpacedGrid<Content: View>: View {
+    @Environment(\.tableCellSpacing) private var spacing
+
+    @ViewBuilder let content: Content
+
+    var body: some View {
+      Grid(horizontalSpacing: spacing.horizontal, verticalSpacing: spacing.vertical) {
+        content
       }
     }
   }

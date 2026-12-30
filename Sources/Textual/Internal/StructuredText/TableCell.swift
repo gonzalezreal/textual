@@ -69,12 +69,12 @@ extension StructuredText.TableCell {
       self.vertical = vertical
     }
   }
+}
 
-  struct SpacingKey: PreferenceKey {
-    static let defaultValue = Spacing()
-
-    static func reduce(value: inout Spacing, nextValue: () -> Spacing) {
-      value = nextValue()
-    }
-  }
+extension EnvironmentValues {
+  // A table style sets this around its label with `textual.tableCellSpacing(horizontal:vertical:)`,
+  // so the grid reads it in its first layout pass. As a preference it reached the table only after
+  // that pass, so a table measured before then (as a lazy stack does with every row it creates)
+  // reported a height it then gave up.
+  @Entry var tableCellSpacing = StructuredText.TableCell.Spacing()
 }
