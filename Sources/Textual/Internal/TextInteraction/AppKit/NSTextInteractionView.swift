@@ -11,14 +11,23 @@
   // `openURL`.
 
   final class NSTextInteractionView: NSView {
-    var model: TextSelectionModel
+    var model: TextSelectionModel {
+      didSet {
+        if oldValue !== model {
+          oldValue.isFocused = false
+          model.isFocused = isFirstResponder
+        }
+      }
+    }
     var exclusionRects: [CGRect]
     var openURL: OpenURLAction
 
     override var acceptsFirstResponder: Bool { true }
+    override var canBecomeKeyView: Bool { false }
     override var isFlipped: Bool { true }
     override var mouseDownCanMoveWindow: Bool { false }
 
+    private var isFirstResponder = false
     private var dragStart: TextPosition?
     private var selectionAnchor: TextPosition?
 
@@ -37,6 +46,32 @@
 
     required init?(coder: NSCoder) {
       fatalError("init(coder:) has not been implemented")
+    }
+
+    override func becomeFirstResponder() -> Bool {
+      guard super.becomeFirstResponder() else {
+        return false
+      }
+      isFirstResponder = true
+      model.isFocused = true
+      return true
+    }
+
+    override func resignFirstResponder() -> Bool {
+      guard super.resignFirstResponder() else {
+        return false
+      }
+      isFirstResponder = false
+      model.isFocused = false
+      return true
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+      super.viewWillMove(toWindow: newWindow)
+      if newWindow == nil {
+        isFirstResponder = false
+        model.isFocused = false
+      }
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
@@ -118,6 +153,14 @@
 
     override func keyDown(with event: NSEvent) {
       interpretKeyEvents([event])
+    }
+
+    override func insertTab(_ sender: Any?) {
+      window?.selectNextKeyView(sender)
+    }
+
+    override func insertBacktab(_ sender: Any?) {
+      window?.selectPreviousKeyView(sender)
     }
 
     override func moveRightAndModifySelection(_ sender: Any?) {

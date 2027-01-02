@@ -11,6 +11,7 @@
 
   struct AppKitTextSelectionView: View {
     @Environment(TextSelectionModel.self) private var textSelectionModel: TextSelectionModel?
+    @Environment(\.controlActiveState) private var controlActiveState
     @State private var selectionRects: [TextSelectionRect] = []
 
     private let layout: Text.Layout
@@ -22,6 +23,11 @@
     }
 
     var body: some View {
+      let selectionColor = Self.selectionColor(
+        isFocused: textSelectionModel?.isFocused == true,
+        controlActiveState: controlActiveState
+      )
+
       Group {
         if selectionRects.isEmpty {
           Color.clear
@@ -31,7 +37,7 @@
             for selectionRect in selectionRects {
               context.fill(
                 Path(selectionRect.rect.integral),
-                with: .color(.init(nsColor: .selectedTextBackgroundColor))
+                with: .color(.init(nsColor: selectionColor))
               )
             }
           }
@@ -39,6 +45,17 @@
       }
       .onChange(of: textSelectionModel?.selectedRange, initial: true, updateSelectionRects)
       .onChange(of: layout, initial: true, updateSelectionRects)
+    }
+
+    static func selectionColor(
+      isFocused: Bool,
+      controlActiveState: ControlActiveState
+    ) -> NSColor {
+      if isFocused && controlActiveState == .key {
+        .selectedTextBackgroundColor
+      } else {
+        .unemphasizedSelectedTextBackgroundColor
+      }
     }
 
     private func updateSelectionRects() {

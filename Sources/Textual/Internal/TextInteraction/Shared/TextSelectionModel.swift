@@ -25,6 +25,10 @@
       }
     }
 
+    #if canImport(AppKit) && !targetEnvironment(macCatalyst)
+      var isFocused = false
+    #endif
+
     @ObservationIgnored
     var selectionWillChange: (() -> Void)?
 
